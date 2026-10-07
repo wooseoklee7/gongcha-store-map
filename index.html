@@ -620,7 +620,16 @@ function bootKakao(){
   });
 }
 
-window.addEventListener('DOMContentLoaded', bootKakao);
+window.addEventListener('DOMContentLoaded', () => {
+  bootKakao();
+
+  $('candidateBtn').addEventListener('click', searchCandidate);
+  $('candidateAddress').addEventListener('keydown', e => {
+    if(e.key === 'Enter') searchCandidate();
+  });
+
+  $('storeSearch').addEventListener('input', renderResults);
+});
 
 async function initMap(){
   try{
@@ -808,12 +817,31 @@ async function resolveCandidate(q){
 }
 
 async function searchCandidate(){
-  const q=$('candidateAddress').value.trim(); if(!q){ $('candidateAddress').focus(); return; }
-  $('candidateBtn').disabled=true; $('candidateBtn').textContent='검색 중…';
-  const c=await resolveCandidate(q);
-  $('candidateBtn').disabled=false; $('candidateBtn').textContent='가까운 매장 찾기';
-  if(!c){ alert('주소를 찾지 못했습니다. 예: 서울 영등포구 도림로 313 처럼 도로명/지번까지만 입력해보세요. 동·호수 같은 상세주소는 자동 제거해 재검색합니다.'); return; }
-  candidate=c; showCandidate(c); rankByDistance();
+  const q=$('candidateAddress').value.trim();
+  if(!q){
+    $('candidateAddress').focus();
+    return;
+  }
+
+  $('candidateBtn').disabled=true;
+  $('candidateBtn').textContent='검색 중…';
+
+  try{
+    const c=await resolveCandidate(q);
+    if(!c){
+      alert('주소를 찾지 못했습니다.\n\n예) 서울 영등포구 도림로 313\n도로명 또는 지번 주소까지만 입력해보세요.');
+      return;
+    }
+    candidate=c;
+    showCandidate(c);
+    rankByDistance();
+  }catch(err){
+    console.error('후보자 주소 검색 오류:', err);
+    showDiagnostic('후보자 주소 검색 중 오류가 발생했습니다: ' + (err?.message || err));
+  }finally{
+    $('candidateBtn').disabled=false;
+    $('candidateBtn').textContent='가까운 매장 찾기';
+  }
 }
 
 function showCandidate(c){
