@@ -1,38 +1,40 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gong cha Store Map</title>
 
 <style>
 :root {
-  --red:#c42033;
-  --dark:#8f1423;
+  --gongcha:#c42033;
+  --gongcha-dark:#8f1423;
   --cream:#faf6ee;
+  --paper:#fff;
   --ink:#211a1b;
   --muted:#72686a;
-  --border:#e8dfd8;
+  --line:#e8dfd8;
+  --blue:#2563eb;
 }
 
 * {box-sizing:border-box}
 
 html,body {
-  margin:0;
   height:100%;
-  font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;
-  background:var(--cream);
+  margin:0;
+  font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;
   color:var(--ink);
+  background:var(--cream);
 }
 
 button,input {font:inherit}
 button {cursor:pointer}
 
 .app {
+  display:grid;
   height:100%;
   min-height:620px;
-  display:grid;
   grid-template-rows:auto 1fr;
 }
 
@@ -41,8 +43,8 @@ button {cursor:pointer}
   align-items:center;
   gap:16px;
   padding:14px 18px;
-  background:#faf6ee;
-  border-bottom:1px solid var(--border);
+  background:var(--cream);
+  border-bottom:1px solid var(--line);
   z-index:20;
 }
 
@@ -54,10 +56,10 @@ button {cursor:pointer}
 }
 
 .brandmark {
-  width:36px;
-  height:36px;
-  background:var(--red);
+  width:34px;
+  height:34px;
   border-radius:50%;
+  background:var(--gongcha);
   color:white;
   display:grid;
   place-items:center;
@@ -71,8 +73,8 @@ button {cursor:pointer}
 
 .brandtext span {
   display:block;
-  font-size:11px;
   color:var(--muted);
+  font-size:11px;
   margin-top:3px;
 }
 
@@ -84,16 +86,18 @@ button {cursor:pointer}
   margin-left:auto;
 }
 
-input {
+.candidate-search input,
+.store-search input {
   width:100%;
-  border:1px solid var(--border);
+  border:1px solid var(--line);
   border-radius:11px;
+  background:white;
   padding:11px 13px;
   outline:none;
-  background:white;
 }
 
-input:focus {
+.candidate-search input:focus,
+.store-search input:focus {
   border-color:#d78a93;
   box-shadow:0 0 0 3px rgba(196,32,51,.08);
 }
@@ -101,14 +105,14 @@ input:focus {
 .primary {
   border:0;
   border-radius:11px;
-  background:var(--red);
+  background:var(--gongcha);
   color:white;
   font-weight:800;
   padding:0 18px;
   white-space:nowrap;
 }
 
-.primary:hover {background:var(--dark)}
+.primary:hover {background:var(--gongcha-dark)}
 .primary:disabled {opacity:.6;cursor:wait}
 
 .workspace {
@@ -134,44 +138,45 @@ input:focus {
   bottom:14px;
   z-index:10;
   background:rgba(255,255,255,.94);
-  padding:10px 12px;
+  padding:9px 11px;
   border-radius:10px;
   font-size:11px;
   color:#5d5557;
-  box-shadow:0 5px 20px #0002;
+  box-shadow:0 7px 24px #0002;
 }
 
 .loading {
   position:absolute;
-  left:14px;
   top:14px;
+  left:14px;
   z-index:11;
   background:white;
   border-radius:10px;
-  padding:10px 12px;
-  font-size:12px;
-  box-shadow:0 5px 20px #0002;
+  padding:9px 11px;
+  font-size:11px;
   display:none;
+  box-shadow:0 6px 20px #0002;
 }
 
 .diagnostic {
   position:absolute;
-  right:14px;
   top:14px;
+  right:14px;
   z-index:30;
-  max-width:420px;
+  max-width:440px;
   background:#fff7ed;
   border:1px solid #fdba74;
   color:#9a3412;
+  padding:10px 12px;
   border-radius:10px;
-  padding:12px;
   font-size:12px;
+  line-height:1.5;
   display:none;
 }
 
 .side {
   background:white;
-  border-left:1px solid var(--border);
+  border-left:1px solid var(--line);
   display:flex;
   flex-direction:column;
   min-height:0;
@@ -179,7 +184,7 @@ input:focus {
 
 .side-head {
   padding:18px;
-  border-bottom:1px solid var(--border);
+  border-bottom:1px solid var(--line);
 }
 
 .side-head h1 {
@@ -188,31 +193,31 @@ input:focus {
 }
 
 .side-head p {
+  margin:0;
   color:var(--muted);
   font-size:12px;
-  line-height:1.6;
-  margin:0;
+  line-height:1.55;
 }
 
 .store-search {margin-top:14px}
 
 .status-row {
   display:flex;
-  justify-content:space-between;
   align-items:center;
+  justify-content:space-between;
+  gap:10px;
   margin-top:12px;
   font-size:11px;
   color:var(--muted);
-  gap:8px;
 }
 
 .status-pill {
-  background:#f7f3ef;
-  border-radius:100px;
-  padding:7px 10px;
   display:inline-flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
+  background:#f7f3ef;
+  padding:6px 9px;
+  border-radius:999px;
 }
 
 .dot {
@@ -225,12 +230,13 @@ input:focus {
 .dot.live {background:#25a55f}
 
 .results-title {
+  padding:13px 18px 10px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:15px 18px 10px;
-  font-size:14px;
 }
+
+.results-title b {font-size:14px}
 
 .results-title span {
   font-size:11px;
@@ -244,13 +250,13 @@ input:focus {
 }
 
 .result {
+  border:1px solid transparent;
+  border-radius:13px;
+  padding:12px 10px;
   display:grid;
   grid-template-columns:34px 1fr;
   gap:10px;
-  padding:12px 10px;
-  border-radius:13px;
   margin-bottom:4px;
-  border:1px solid transparent;
 }
 
 .result:hover {
@@ -261,24 +267,35 @@ input:focus {
 .rank {
   width:30px;
   height:30px;
-  background:#f3ece7;
   border-radius:9px;
+  background:#f3ece7;
   display:grid;
   place-items:center;
   font-size:12px;
   font-weight:900;
 }
 
-.result.top1 .rank {background:#c42033;color:white}
-.result.top2 .rank,
-.result.top3 .rank {background:#f3d9dd;color:#c42033}
+.result.top1 .rank {
+  background:var(--gongcha);
+  color:white;
+}
 
-.rname {font-weight:800;font-size:13px}
+.result.top2 .rank,
+.result.top3 .rank {
+  background:#f3d9dd;
+  color:var(--gongcha);
+}
+
+.rname {
+  font-weight:800;
+  font-size:13px;
+}
+
 .rmeta {
   font-size:11px;
   color:var(--muted);
-  line-height:1.5;
-  margin-top:4px;
+  margin-top:3px;
+  line-height:1.45;
 }
 
 .rbuttons {
@@ -288,36 +305,51 @@ input:focus {
 }
 
 .tiny-link {
-  border:1px solid #efd7da;
-  padding:5px 8px;
-  border-radius:7px;
-  color:var(--red);
+  display:inline-flex;
+  text-decoration:none;
+  color:var(--gongcha);
   font-size:11px;
   font-weight:800;
-  text-decoration:none;
+  border:1px solid #efd7da;
+  padding:5px 7px;
+  border-radius:7px;
+  background:white;
 }
+
+.tiny-link:hover {background:#fff5f6}
 
 .empty {
   padding:28px 16px;
   text-align:center;
   color:var(--muted);
   font-size:12px;
+  line-height:1.6;
 }
 
+/* 매장 핀: 위치 이동 transform 제거 */
 .store-pin {
+  position:relative;
   width:18px;
   height:18px;
-  background:var(--red);
   border:3px solid white;
   border-radius:50%;
-  box-shadow:0 3px 12px #5b141c55;
-  transform:translate(-50%,-50%);
+  background:var(--gongcha);
+  box-shadow:0 3px 12px rgba(91,20,28,.35);
+  transition:transform .12s;
   cursor:pointer;
-  position:relative;
 }
 
-.store-pin.active {background:#7f1020}
-.store-pin.ranked {width:25px;height:25px}
+.store-pin:hover,
+.store-pin.active {
+  transform:scale(1.32);
+  z-index:10;
+}
+
+.store-pin.ranked {
+  width:25px;
+  height:25px;
+}
+
 .store-pin.rank1 {background:#7f1020}
 .store-pin.rank2 {background:#b7182c}
 .store-pin.rank3 {background:#d94a5b}
@@ -329,28 +361,30 @@ input:focus {
   top:50%;
   transform:translate(-50%,-50%);
   color:white;
-  font-size:10px;
   font-weight:900;
+  font-size:9px;
 }
 
 .store-pin.ranked .rank-badge {display:block}
 
+/* 후보자 마커: 카카오 xAnchor/yAnchor 사용 */
 .candidate-pin {
-  transform:translate(-50%,-100%);
   display:flex;
   flex-direction:column;
   align-items:center;
+  pointer-events:none;
+  filter:drop-shadow(0 5px 12px rgba(30,64,175,.25));
 }
 
 .candidate-pin .bubble {
-  background:#2563eb;
+  background:var(--blue);
   color:white;
   font-size:11px;
-  font-weight:800;
-  padding:7px 10px;
-  border:2px solid white;
+  font-weight:900;
+  padding:6px 9px;
   border-radius:9px;
   white-space:nowrap;
+  border:2px solid white;
 }
 
 .candidate-pin .tip {
@@ -358,44 +392,68 @@ input:focus {
   height:0;
   border-left:6px solid transparent;
   border-right:6px solid transparent;
-  border-top:9px solid #2563eb;
+  border-top:9px solid var(--blue);
+  margin-top:-2px;
 }
 
 .info-card {
-  padding:12px;
   min-width:210px;
   max-width:260px;
+  padding:12px 13px 10px;
 }
 
 .info-card strong {font-size:13px}
-.info-card p {font-size:11px;color:#72686a}
+
+.info-card p {
+  margin:5px 0 8px;
+  font-size:11px;
+  color:#6d6264;
+  line-height:1.45;
+}
+
 .info-card a {
-  color:#c42033;
+  color:var(--gongcha);
   font-size:11px;
   font-weight:800;
-  margin-right:10px;
   text-decoration:none;
+  margin-right:8px;
 }
 
 @media(max-width:900px) {
   .app {height:auto;min-height:100%}
-  .topbar {flex-wrap:wrap}
-  .candidate-search {order:2;flex-basis:100%;max-width:none}
   .workspace {
     grid-template-columns:1fr;
-    grid-template-rows:55vh auto;
+    grid-template-rows:62vh auto;
   }
-  .map-wrap {min-height:380px}
-  .side {min-height:400px}
+  .map-wrap {min-height:420px}
+  .side {
+    border-left:0;
+    border-top:1px solid var(--line);
+    min-height:420px;
+  }
+  .topbar {flex-wrap:wrap}
+  .candidate-search {
+    order:2;
+    flex-basis:100%;
+    max-width:none;
+  }
+}
+
+@media(max-width:520px) {
+  .topbar {padding:11px}
+  .brandtext span {display:none}
+  .candidate-search {gap:6px}
+  .primary {padding:0 12px}
+  .workspace {grid-template-rows:56vh auto}
+  .side-head {padding:15px}
 }
 </style>
 
-<script
-  src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=31a83337e601fce63d6d16b38ac36ba8&libraries=services&autoload=false">
-</script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=31a83337e601fce63d6d16b38ac36ba8&libraries=services&autoload=false"></script>
 </head>
 
 <body>
+
 <main class="app">
 
 <header class="topbar">
@@ -417,16 +475,19 @@ input:focus {
 </header>
 
 <section class="workspace">
+
   <div class="map-wrap">
     <div id="map"></div>
+    <div class="diagnostic" id="diagnostic"></div>
+
     <div class="loading" id="loading">
       매장 위치 확인 중…
       <b id="progressText">0 / 61</b>
     </div>
-    <div class="diagnostic" id="diagnostic"></div>
+
     <div class="map-note">
       가까운 매장 순위는 <b>직선거리 기준</b>입니다.
-      실제 출퇴근 시간은 '대중교통'에서 확인하세요.
+      실제 출퇴근 시간은 ‘대중교통’에서 확인하세요.
     </div>
   </div>
 
@@ -457,13 +518,15 @@ input:focus {
 
     <div class="results" id="results"></div>
   </aside>
+
 </section>
 </main>
 
 <script>
-/* ==========================================
-   1. 최신 직영점 RAW DATA (61개)
-========================================== */
+
+/* ====================================
+   직영점 RAW DATA : 61개
+==================================== */
 
 const STORE_SEED = [
 {no:1,name:"파르나스몰",city:"서울특별시",district:"강남구",address:"서울특별시 강남구 삼성동 159-8 B1"},
@@ -529,9 +592,9 @@ const STORE_SEED = [
 {no:61,name:"현대충청점",city:"충청북도",district:"청주시",address:"충청북도 청주시 흥덕구 직지대로 308 현대백화점 충청점 지하1층"}
 ];
 
-/* ==========================================
-   2. 기본 설정
-========================================== */
+/* ====================================
+   기본 변수
+==================================== */
 
 const $ = id => document.getElementById(id);
 
@@ -548,7 +611,7 @@ const esc = (s='') =>
     "'":'&#39;'
   }[c]));
 
-const CACHE_KEY = 'gongcha_store_map_20261104_v3';
+const CACHE_KEY = 'gongcha_store_coords_20261104_v3';
 
 let map;
 let geocoder;
@@ -561,58 +624,54 @@ let candidate = null;
 let candidateOverlay = null;
 let nearestLine = null;
 
-/* ==========================================
-   3. 오류 및 캐시
-========================================== */
+/* ====================================
+   오류 표시 및 캐시
+==================================== */
 
 function showError(message) {
   console.error(message);
-  $('diagnostic').textContent = message;
-  $('diagnostic').style.display = 'block';
+  $('diagnostic').textContent=message;
+  $('diagnostic').style.display='block';
 }
 
 function loadCache() {
   try {
-    return JSON.parse(
-      localStorage.getItem(CACHE_KEY) || '{}'
-    );
-  } catch {
+    return JSON.parse(localStorage.getItem(CACHE_KEY)||'{}');
+  } catch(e) {
     return {};
   }
 }
 
 function saveCache(cache) {
   try {
-    localStorage.setItem(
-      CACHE_KEY,
-      JSON.stringify(cache)
-    );
-  } catch {}
+    localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
+  } catch(e) {}
 }
 
-/* ==========================================
-   4. 주소 검색
-========================================== */
+/* ====================================
+   주소 검색 함수
+==================================== */
 
 function addressVariants(address) {
-  const raw = String(address).trim()
+  const raw=String(address).trim()
     .replace(/\s+/g,' ')
     .replace(/^서울시\b/,'서울특별시')
     .replace(/^인천시\b/,'인천광역시')
-    .replace(/^부산시\b/,'부산광역시');
+    .replace(/^부산시\b/,'부산광역시')
+    .replace(/^대전시\b/,'대전광역시');
 
-  const clean = raw
+  const clean=raw
     .replace(/\([^)]*\)/g,' ')
     .replace(/\s+/g,' ')
     .trim();
 
-  const first = clean.split(',')[0].trim();
+  const first=clean.split(',')[0].trim();
 
-  const road = first.match(
+  const road=first.match(
     /^(.+?(?:로|길)\s*\d+(?:-\d+)?)(?=\s|$)/
   );
 
-  const parcel = first.match(
+  const parcel=first.match(
     /^(.+?(?:동|읍|면|리)\s+\d+(?:-\d+)?)(?=\s|$)/
   );
 
@@ -629,24 +688,19 @@ function addressSearch(query) {
   return new Promise(resolve=>{
     try {
       geocoder.addressSearch(query,(data,status)=>{
-        if (
-          status === kakao.maps.services.Status.OK &&
-          data.length
-        ) {
-          const d = data[0];
-
+        if(status===kakao.maps.services.Status.OK && data.length) {
+          const d=data[0];
           resolve({
             lat:Number(d.y),
             lng:Number(d.x),
-            address:d.road_address?.address_name ||
-                    d.address_name || query
+            address:d.road_address?.address_name||d.address_name||query
           });
         } else {
           resolve(null);
         }
       });
     } catch(e) {
-      console.warn('주소검색 오류',e);
+      console.warn('주소검색 오류:',query,e);
       resolve(null);
     }
   });
@@ -656,185 +710,148 @@ function placeSearch(query) {
   return new Promise(resolve=>{
     try {
       places.keywordSearch(query,(data,status)=>{
-        resolve(
-          status === kakao.maps.services.Status.OK
-            ? data : []
-        );
+        resolve(status===kakao.maps.services.Status.OK?data:[]);
       },{size:10});
     } catch(e) {
-      console.warn('장소검색 오류',e);
+      console.warn('장소검색 오류:',query,e);
       resolve([]);
     }
   });
 }
 
 async function findAddress(address) {
-  for (const query of addressVariants(address)) {
-    const hit = await addressSearch(query);
-
-    if (
-      hit &&
-      Number.isFinite(hit.lat) &&
-      Number.isFinite(hit.lng)
-    ) {
+  for(const query of addressVariants(address)) {
+    const hit=await addressSearch(query);
+    if(hit && Number.isFinite(hit.lat) && Number.isFinite(hit.lng)) {
       return hit;
     }
   }
   return null;
 }
 
-/* ==========================================
-   5. 매장 위치 확인
-========================================== */
+/* ====================================
+   매장 좌표 조회
+==================================== */
 
-function placeScore(place,store) {
-  const pName = norm(place.place_name || '');
-  const sName = norm(store.name);
-  const address = place.road_address_name ||
-                  place.address_name || '';
+function placeScore(p,store) {
+  const pn=norm(p.place_name||'');
+  const sn=norm(store.name);
+  const addr=p.road_address_name||p.address_name||'';
+  let score=0;
 
-  let score = 0;
-
-  if (pName.includes(sName)) score += 150;
-  if (pName.includes('공차')) score += 30;
-  if (address.includes(store.district)) score += 35;
-  if (address.includes(store.city)) score += 10;
+  if(pn.includes(sn)) score+=150;
+  if(pn.includes('공차')) score+=30;
+  if(addr.includes(store.district)) score+=35;
+  if(addr.includes(store.city)) score+=10;
 
   return score;
 }
 
 async function findStore(store,cache) {
-  const key = store.name + '|' + store.address;
-  const saved = cache[key];
+  const key=store.name+'|'+store.address;
+  const saved=cache[key];
 
-  if (
-    saved &&
-    Number.isFinite(saved.lat) &&
-    Number.isFinite(saved.lng)
-  ) {
-    return {
-      ...store,
-      lat:saved.lat,
-      lng:saved.lng
-    };
+  if(saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)) {
+    return {...store,lat:saved.lat,lng:saved.lng};
   }
 
-  let found = await findAddress(store.address);
+  let found=await findAddress(store.address);
 
-  if (!found) {
-    const queries = [
-      '공차 ' + store.name + ' ' + store.district,
-      '공차 ' + store.name,
-      store.name + ' ' + store.district
+  if(!found) {
+    const queries=[
+      '공차 '+store.name+' '+store.district,
+      '공차 '+store.name,
+      store.name+' '+store.district
     ];
 
-    for (const query of queries) {
-      const hits = await placeSearch(query);
+    for(const query of queries) {
+      const hits=await placeSearch(query);
+      if(!hits.length) continue;
 
-      if (!hits.length) continue;
+      hits.sort((a,b)=>placeScore(b,store)-placeScore(a,store));
 
-      hits.sort(
-        (a,b)=>placeScore(b,store)-placeScore(a,store)
-      );
-
-      const p = hits[0];
-
-      found = {
+      const p=hits[0];
+      found={
         lat:Number(p.y),
         lng:Number(p.x)
       };
-
       break;
     }
   }
 
-  if (!found) return null;
+  if(!found) return null;
 
-  cache[key] = {
+  cache[key]={
     lat:found.lat,
     lng:found.lng
   };
-
   saveCache(cache);
 
-  return {
-    ...store,
-    lat:found.lat,
-    lng:found.lng
-  };
+  return {...store,lat:found.lat,lng:found.lng};
 }
 
-/* ==========================================
-   6. 거리 계산
-========================================== */
+/* ====================================
+   거리 계산
+==================================== */
 
 function distanceKm(a,b) {
-  const rad = n => n*Math.PI/180;
+  const rad=n=>n*Math.PI/180;
+  const dLat=rad(b.lat-a.lat);
+  const dLng=rad(b.lng-a.lng);
 
-  const dLat = rad(b.lat-a.lat);
-  const dLng = rad(b.lng-a.lng);
-
-  const x =
-    Math.sin(dLat/2)**2 +
-    Math.cos(rad(a.lat)) *
-    Math.cos(rad(b.lat)) *
+  const x=
+    Math.sin(dLat/2)**2+
+    Math.cos(rad(a.lat))*
+    Math.cos(rad(b.lat))*
     Math.sin(dLng/2)**2;
 
-  return 6371*2*Math.atan2(
-    Math.sqrt(x),
-    Math.sqrt(1-x)
-  );
+  return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
 }
 
-/* ==========================================
-   7. 지도 링크
-========================================== */
+/* ====================================
+   외부 카카오맵 링크
+==================================== */
 
 function mapLink(s) {
-  return 'https://map.kakao.com/link/map/' +
-    encodeURIComponent(s.name) +
-    ',' + s.lat + ',' + s.lng;
+  return 'https://map.kakao.com/link/map/'+
+    encodeURIComponent(s.name)+','+s.lat+','+s.lng;
 }
 
 function routeLink(s) {
-  if (candidate) {
-    return 'https://map.kakao.com/link/by/traffic/' +
-      encodeURIComponent('후보자') +
-      ',' + candidate.lat + ',' + candidate.lng +
-      '/' + encodeURIComponent(s.name) +
-      ',' + s.lat + ',' + s.lng;
+  if(candidate) {
+    return 'https://map.kakao.com/link/by/traffic/'+
+      encodeURIComponent('후보자')+','+
+      candidate.lat+','+candidate.lng+'/'+
+      encodeURIComponent(s.name)+','+s.lat+','+s.lng;
   }
 
-  return 'https://map.kakao.com/link/to/' +
-    encodeURIComponent(s.name) +
-    ',' + s.lat + ',' + s.lng;
+  return 'https://map.kakao.com/link/to/'+
+    encodeURIComponent(s.name)+','+s.lat+','+s.lng;
 }
 
-/* ==========================================
-   8. 지도 핀
-========================================== */
+/* ====================================
+   매장 지도 마커
+==================================== */
 
 function addMarker(s) {
-  const el = document.createElement('div');
-  el.className = 'store-pin';
-  el.title = s.name;
+  const el=document.createElement('div');
+  el.className='store-pin';
+  el.title=s.name;
 
-  const rank = document.createElement('span');
-  rank.className = 'rank-badge';
+  const rank=document.createElement('span');
+  rank.className='rank-badge';
   el.appendChild(rank);
 
-  el.addEventListener('click',()=>{
-    focusStore(s);
-  });
+  el.addEventListener('click',()=>focusStore(s));
 
-  s.el = el;
-  s.rankEl = rank;
+  s.el=el;
+  s.rankEl=rank;
 
-  s.overlay = new kakao.maps.CustomOverlay({
+  s.overlay=new kakao.maps.CustomOverlay({
     position:new kakao.maps.LatLng(s.lat,s.lng),
     content:el,
-    xAnchor:.5,
-    yAnchor:.5,
+    xAnchor:0.5,
+    yAnchor:0.5,
     zIndex:4
   });
 
@@ -842,14 +859,13 @@ function addMarker(s) {
 }
 
 function focusStore(s) {
+  if(!map||!s.el) return;
+
   resolvedStores.forEach(item=>{
-    item.el?.classList.toggle(
-      'active',item===s
-    );
+    item.el?.classList.toggle('active',item===s);
   });
 
-  const pos = new kakao.maps.LatLng(s.lat,s.lng);
-
+  const pos=new kakao.maps.LatLng(s.lat,s.lng);
   map.panTo(pos);
 
   if(map.getLevel()>5) {
@@ -860,10 +876,8 @@ function focusStore(s) {
     <div class="info-card">
       <strong>${esc(s.name)}</strong>
       <p>${esc(s.address)}</p>
-      <a href="${mapLink(s)}" target="_blank">
-        지도보기
-      </a>
-      <a href="${routeLink(s)}" target="_blank">
+      <a target="_blank" rel="noopener" href="${mapLink(s)}">지도보기</a>
+      <a target="_blank" rel="noopener" href="${routeLink(s)}">
         ${candidate?'대중교통':'길찾기'}
       </a>
     </div>
@@ -873,110 +887,75 @@ function focusStore(s) {
   infoWindow.open(map);
 }
 
-/* ==========================================
-   9. 우측 매장 목록
-========================================== */
+/* ====================================
+   매장 검색 및 우측 목록
+==================================== */
 
 function renderResults() {
-  const query = norm($('storeSearch').value.trim());
+  const q=norm($('storeSearch').value.trim());
+  const located=new Map(resolvedStores.map(s=>[s.no,s]));
+  const failed=new Set(failedStores.map(s=>s.no));
 
-  const located = new Map(
-    resolvedStores.map(s=>[s.no,s])
-  );
-
-  const failed = new Set(
-    failedStores.map(s=>s.no)
-  );
-
-  let list = STORE_SEED.map(s=>
-    located.get(s.no) || {
-      ...s,
-      pending:!failed.has(s.no)
-    }
+  let list=STORE_SEED.map(s=>
+    located.get(s.no)||{...s,pending:!failed.has(s.no)}
   );
 
   if(candidate) {
     list.sort((a,b)=>
-      (a.distance??Infinity) -
-      (b.distance??Infinity) ||
+      (a.distance??Infinity)-(b.distance??Infinity)||
       a.name.localeCompare(b.name,'ko')
     );
   } else {
-    list.sort((a,b)=>
-      a.name.localeCompare(b.name,'ko')
+    list.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  }
+
+  if(q) {
+    list=list.filter(s=>
+      norm(s.name).includes(q)||norm(s.address).includes(q)
     );
   }
 
-  if(query) {
-    list = list.filter(s=>
-      norm(s.name).includes(query) ||
-      norm(s.address).includes(query)
-    );
-  }
-
-  const box = $('results');
-  box.innerHTML = '';
+  const box=$('results');
+  box.innerHTML='';
 
   if(!list.length) {
-    box.innerHTML =
-      '<div class="empty">검색 결과가 없습니다.</div>';
+    box.innerHTML='<div class="empty">검색 결과가 없습니다.</div>';
     return;
   }
 
   list.forEach((s,i)=>{
-    const ready =
-      Number.isFinite(s.lat) &&
-      Number.isFinite(s.lng);
+    const ready=Number.isFinite(s.lat)&&Number.isFinite(s.lng);
 
-    let distance = '';
+    const dist=candidate&&ready&&Number.isFinite(s.distance)
+      ? (s.distance<1
+          ?Math.round(s.distance*1000)+'m'
+          :s.distance.toFixed(1)+'km')+' · '
+      :'';
 
-    if(
-      candidate &&
-      ready &&
-      Number.isFinite(s.distance)
-    ) {
-      distance = s.distance<1
-        ? Math.round(s.distance*1000)+'m · '
-        : s.distance.toFixed(1)+'km · ';
-    }
+    const status=ready?'':(
+      s.pending?'위치 확인 중 · ':'위치 확인 필요 · '
+    );
 
-    const status = ready
-      ? ''
-      : s.pending
-        ? '위치 확인 중 · '
-        : '위치 확인 필요 · ';
-
-    const fallback =
-      'https://map.kakao.com/link/search/' +
+    const fallback='https://map.kakao.com/link/search/'+
       encodeURIComponent('공차 '+s.name);
 
-    const a = ready ? mapLink(s) : fallback;
-    const b = ready ? routeLink(s) : fallback;
+    const a=ready?mapLink(s):fallback;
+    const b=ready?routeLink(s):fallback;
 
-    const card = document.createElement('div');
-
-    card.className =
-      'result' +
+    const div=document.createElement('div');
+    div.className='result'+
       (candidate&&ready&&i<3?' top'+(i+1):'');
 
-    card.innerHTML = `
-      <div class="rank">
-        ${candidate&&ready?i+1:'·'}
-      </div>
-
+    div.innerHTML=`
+      <div class="rank">${candidate&&ready?i+1:'·'}</div>
       <div>
         <div class="rname">${esc(s.name)}</div>
-        <div class="rmeta">
-          ${distance}${status}${esc(s.address)}
-        </div>
-
+        <div class="rmeta">${dist}${status}${esc(s.address)}</div>
         <div class="rbuttons">
-          <a class="tiny-link" href="${a}"
-             target="_blank" rel="noopener">
+          <a class="tiny-link" target="_blank" rel="noopener" href="${a}">
             ${ready?'지도':'지도 검색'}
           </a>
-          <a class="tiny-link" href="${b}"
-             target="_blank" rel="noopener">
+          <a class="tiny-link" target="_blank" rel="noopener" href="${b}">
             ${ready?(candidate?'대중교통':'길찾기'):'카카오 검색'}
           </a>
         </div>
@@ -984,37 +963,34 @@ function renderResults() {
     `;
 
     if(ready) {
-      card.addEventListener('click',e=>{
-        if(e.target.tagName!=='A') {
-          focusStore(s);
-        }
+      div.addEventListener('click',e=>{
+        if(e.target.tagName!=='A') focusStore(s);
       });
     }
 
-    box.appendChild(card);
+    box.appendChild(div);
   });
 }
 
-/* ==========================================
-   10. 후보자 위치 및 거리순 정렬
-========================================== */
+/* ====================================
+   후보자 위치 표시
+==================================== */
 
 function showCandidate(c) {
   if(candidateOverlay) {
     candidateOverlay.setMap(null);
   }
 
-  const el = document.createElement('div');
-  el.className = 'candidate-pin';
-
-  el.innerHTML =
-    '<div class="bubble">후보자 위치</div>' +
+  const el=document.createElement('div');
+  el.className='candidate-pin';
+  el.innerHTML=
+    '<div class="bubble">후보자 위치</div>'+
     '<div class="tip"></div>';
 
-  candidateOverlay = new kakao.maps.CustomOverlay({
+  candidateOverlay=new kakao.maps.CustomOverlay({
     position:new kakao.maps.LatLng(c.lat,c.lng),
     content:el,
-    xAnchor:.5,
+    xAnchor:0.5,
     yAnchor:1,
     zIndex:15
   });
@@ -1022,45 +998,35 @@ function showCandidate(c) {
   candidateOverlay.setMap(map);
 }
 
-function rankStores() {
-  if(!map || !candidate) return;
+/* ====================================
+   후보자 기준 가까운 매장 정렬
+==================================== */
 
-  const ranked = [...resolvedStores].sort(
-    (a,b)=>
-      distanceKm(candidate,a) -
-      distanceKm(candidate,b)
+function rankStores() {
+  if(!map||!candidate) return;
+
+  const ranked=[...resolvedStores].sort((a,b)=>
+    distanceKm(candidate,a)-distanceKm(candidate,b)
   );
 
   resolvedStores.forEach(s=>{
-    s.distance = distanceKm(candidate,s);
-
-    s.el.classList.remove(
-      'ranked','rank1','rank2','rank3'
-    );
-
-    s.rankEl.textContent = '';
+    s.distance=distanceKm(candidate,s);
+    s.el.classList.remove('ranked','rank1','rank2','rank3');
+    s.rankEl.textContent='';
   });
 
   ranked.slice(0,3).forEach((s,i)=>{
-    s.el.classList.add(
-      'ranked','rank'+(i+1)
-    );
-    s.rankEl.textContent = i+1;
+    s.el.classList.add('ranked','rank'+(i+1));
+    s.rankEl.textContent=i+1;
   });
 
-  if(nearestLine) {
-    nearestLine.setMap(null);
-  }
+  if(nearestLine) nearestLine.setMap(null);
 
   if(ranked.length) {
-    nearestLine = new kakao.maps.Polyline({
+    nearestLine=new kakao.maps.Polyline({
       path:[
-        new kakao.maps.LatLng(
-          candidate.lat,candidate.lng
-        ),
-        new kakao.maps.LatLng(
-          ranked[0].lat,ranked[0].lng
-        )
+        new kakao.maps.LatLng(candidate.lat,candidate.lng),
+        new kakao.maps.LatLng(ranked[0].lat,ranked[0].lng)
       ],
       strokeWeight:3,
       strokeColor:'#c42033',
@@ -1070,79 +1036,67 @@ function rankStores() {
 
     nearestLine.setMap(map);
 
-    const bounds = new kakao.maps.LatLngBounds();
+    const bounds=new kakao.maps.LatLngBounds();
 
     bounds.extend(
-      new kakao.maps.LatLng(
-        candidate.lat,candidate.lng
-      )
+      new kakao.maps.LatLng(candidate.lat,candidate.lng)
     );
 
     ranked.slice(0,5).forEach(s=>{
-      bounds.extend(
-        new kakao.maps.LatLng(s.lat,s.lng)
-      );
+      bounds.extend(new kakao.maps.LatLng(s.lat,s.lng));
     });
 
     map.setBounds(bounds,65,65,65,65);
   }
 
-  $('panelTitle').textContent =
-    '후보자 기준 가까운 매장';
-
-  $('panelDesc').textContent =
-    candidate.address;
-
-  $('resultsLabel').textContent =
-    '가까운 매장 순위';
-
-  $('distanceLabel').textContent =
-    '직선거리 기준';
+  $('panelTitle').textContent='후보자 기준 가까운 매장';
+  $('panelDesc').textContent=candidate.address;
+  $('resultsLabel').textContent='가까운 매장 순위';
+  $('distanceLabel').textContent='직선거리 기준';
 
   renderResults();
 }
 
+/* ====================================
+   후보자 주소검색
+==================================== */
+
 async function searchCandidate() {
-  const q = $('candidateAddress').value.trim();
+  const q=$('candidateAddress').value.trim();
 
   if(!q) {
     $('candidateAddress').focus();
     return;
   }
 
-  if(!map || !geocoder || !places) {
-    showError(
-      '지도가 준비된 후 다시 검색해주세요.'
-    );
+  if(!map||!geocoder||!places) {
+    showError('지도가 준비된 후 다시 검색해주세요.');
     return;
   }
 
-  const btn = $('candidateBtn');
-
-  btn.disabled = true;
-  btn.textContent = '검색 중…';
+  const btn=$('candidateBtn');
+  btn.disabled=true;
+  btn.textContent='검색 중…';
 
   try {
-    let c = await findAddress(q);
+    let c=await findAddress(q);
 
     if(!c) {
-      const queries = [
+      const queries=[
         q,
-        q.replace(/\([^)]*\)/g,' ')
-         .split(',')[0].trim()
+        q.replace(/\([^)]*\)/g,' ').split(',')[0].trim()
       ];
 
       for(const query of queries) {
-        const hits = await placeSearch(query);
+        const hits=await placeSearch(query);
 
         if(hits.length) {
-          const p = hits[0];
+          const p=hits[0];
 
-          c = {
+          c={
             lat:Number(p.y),
             lng:Number(p.x),
-            address:p.road_address_name ||
-                    p.address_name || query
+            address:p.road_address_name||p.address_name||query
           };
           break;
         }
@@ -1150,111 +1104,85 @@ async function searchCandidate() {
     }
 
     if(!c) {
-      alert(
-        '주소를 찾지 못했습니다.\n' +
-        '도로명 또는 지번 주소로 다시 입력해주세요.'
-      );
+      alert('주소를 찾지 못했습니다. 도로명 또는 지번 주소로 입력해주세요.');
       return;
     }
 
-    candidate = c;
+    candidate=c;
     showCandidate(c);
     rankStores();
 
   } catch(e) {
-    showError(
-      '후보자 주소 검색 오류: '+e.message
-    );
+    showError('주소 검색 오류: '+e.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = '가까운 매장 찾기';
+    btn.disabled=false;
+    btn.textContent='가까운 매장 찾기';
   }
 }
 
-/* ==========================================
-   11. 매장 핀 순차 로딩
-========================================== */
+/* ====================================
+   매장 위치 순차 로딩
+==================================== */
 
 async function loadStores() {
-  const total = STORE_SEED.length;
-  const cache = loadCache();
-  const bounds = new kakao.maps.LatLngBounds();
+  const total=STORE_SEED.length;
+  const cache=loadCache();
+  const bounds=new kakao.maps.LatLngBounds();
 
-  let index = 0;
-  let done = 0;
+  let index=0;
+  let done=0;
 
-  resolvedStores = [];
-  failedStores = [];
+  resolvedStores=[];
+  failedStores=[];
 
-  $('loading').style.display = 'block';
+  $('loading').style.display='block';
   renderResults();
 
   async function worker() {
     while(index<total) {
-      const i = index++;
+      const i=index++;
 
       try {
-        const s = await findStore(
-          STORE_SEED[i],cache
-        );
+        const s=await findStore(STORE_SEED[i],cache);
 
-        if(
-          s &&
-          Number.isFinite(s.lat) &&
-          Number.isFinite(s.lng)
-        ) {
-          if(candidate) {
-            s.distance = distanceKm(candidate,s);
-          }
+        if(s&&Number.isFinite(s.lat)&&Number.isFinite(s.lng)) {
+          if(candidate) s.distance=distanceKm(candidate,s);
 
           addMarker(s);
           resolvedStores.push(s);
 
-          bounds.extend(
-            new kakao.maps.LatLng(s.lat,s.lng)
-          );
+          bounds.extend(new kakao.maps.LatLng(s.lat,s.lng));
         } else {
           failedStores.push(STORE_SEED[i]);
         }
       } catch(e) {
-        console.warn(
-          '매장 위치 확인 실패:',
-          STORE_SEED[i].name,e
-        );
-
+        console.warn('매장 위치 확인 실패:',STORE_SEED[i].name,e);
         failedStores.push(STORE_SEED[i]);
       }
 
       done++;
 
-      $('progressText').textContent =
-        done+' / '+total;
+      $('progressText').textContent=done+' / '+total;
+      $('resolvedCount').textContent=
+        resolvedStores.length+' / '+total+'개 매장';
 
-      $('resolvedCount').textContent =
-        resolvedStores.length+
-        ' / '+total+'개 매장';
-
-      $('statusText').textContent =
+      $('statusText').textContent=
         '위치 확인 중 · '+done+'/'+total;
 
       renderResults();
     }
   }
 
-  // 동시에 최대 3개 매장 위치 확인
   await Promise.all(
     Array.from({length:3},()=>worker())
   );
 
-  $('loading').style.display = 'none';
-
+  $('loading').style.display='none';
   $('statusDot').classList.add('live');
 
-  $('statusText').textContent =
-    failedStores.length
-      ? '위치 확인 완료 · '+
-        failedStores.length+'개 확인 필요'
-      : '전체 매장 위치 확인 완료';
+  $('statusText').textContent=failedStores.length
+    ?'위치 확인 완료 · '+failedStores.length+'개 확인 필요'
+    :'전체 매장 위치 확인 완료';
 
   if(candidate) {
     rankStores();
@@ -1265,18 +1193,16 @@ async function loadStores() {
   renderResults();
 }
 
-/* ==========================================
-   12. 카카오맵 시작
-========================================== */
+/* ====================================
+   카카오맵 초기화
+==================================== */
 
 function startKakao() {
-  // 지도가 로딩되기 전에도 매장 목록 표시
   renderResults();
 
-  if(!window.kakao || !kakao.maps) {
+  if(!window.kakao||!kakao.maps) {
     showError(
-      '카카오 지도 SDK 로딩 실패. '+
-      'JavaScript SDK 도메인 등록을 확인해주세요.'
+      '카카오맵 SDK 로딩 실패. JavaScript SDK 도메인 등록을 확인해주세요.'
     );
     return;
   }
@@ -1284,21 +1210,14 @@ function startKakao() {
   kakao.maps.load(()=>{
     try {
       if(!kakao.maps.services) {
-        showError(
-          '카카오 services 라이브러리 로딩 실패'
-        );
+        showError('카카오 services 라이브러리 로딩 실패');
         return;
       }
 
-      map = new kakao.maps.Map(
-        $('map'),
-        {
-          center:new kakao.maps.LatLng(
-            37.5665,126.9780
-          ),
-          level:9
-        }
-      );
+      map=new kakao.maps.Map($('map'),{
+        center:new kakao.maps.LatLng(37.5665,126.9780),
+        level:9
+      });
 
       map.addControl(
         new kakao.maps.MapTypeControl(),
@@ -1310,57 +1229,40 @@ function startKakao() {
         kakao.maps.ControlPosition.RIGHT
       );
 
-      places =
-        new kakao.maps.services.Places();
+      places=new kakao.maps.services.Places();
+      geocoder=new kakao.maps.services.Geocoder();
 
-      geocoder =
-        new kakao.maps.services.Geocoder();
-
-      infoWindow = new kakao.maps.InfoWindow({
+      infoWindow=new kakao.maps.InfoWindow({
         zIndex:20,
         removable:true
       });
 
       loadStores().catch(e=>{
-        showError(
-          '매장 데이터 로딩 오류: '+e.message
-        );
+        showError('매장 데이터 로딩 오류: '+e.message);
       });
 
     } catch(e) {
-      showError(
-        '지도 초기화 오류: '+e.message
-      );
+      showError('지도 초기화 오류: '+e.message);
     }
   });
 }
 
-/* ==========================================
-   13. 버튼 연결 및 실행
-========================================== */
+/* ====================================
+   이벤트 연결
+==================================== */
 
-window.addEventListener(
-  'DOMContentLoaded',
-  ()=>{
-    $('candidateBtn').addEventListener(
-      'click',searchCandidate
-    );
+window.addEventListener('DOMContentLoaded',()=>{
+  $('candidateBtn').addEventListener('click',searchCandidate);
 
-    $('candidateAddress').addEventListener(
-      'keydown',e=>{
-        if(e.key==='Enter') {
-          searchCandidate();
-        }
-      }
-    );
+  $('candidateAddress').addEventListener('keydown',e=>{
+    if(e.key==='Enter') searchCandidate();
+  });
 
-    $('storeSearch').addEventListener(
-      'input',renderResults
-    );
+  $('storeSearch').addEventListener('input',renderResults);
 
-    startKakao();
-  }
-);
+  startKakao();
+});
+
 </script>
 </body>
 </html>
